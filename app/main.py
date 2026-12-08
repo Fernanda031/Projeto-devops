@@ -1,5 +1,10 @@
 import os
-from fastapi import FastAPI, Depends, HTTPException
+import json
+import logging
+import time
+
+from fastapi import FastAPI, Depends, HTTPException, Request
+from prometheus_fastapi_instrumentator import Instrumentator
 from sqlalchemy.orm import Session
 from typing import Optional
 from app import models, schemas, crud
@@ -9,6 +14,30 @@ models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Sistema de Biblioteca")
 
+# Métricas Prometheus em /metrics (latência, tráfego, erros, CPU e memória do processo)
+Instrumentator().instrument(app).expose(app)
+
+# Logs estruturados em JSON, um por requisição
+logger = logging.getLogger("library")
+_handler = logging.StreamHandler()
+_handler.setFormatter(logging.Formatter("%(message)s"))
+logger.addHandler(_handler)
+logger.setLevel(logging.INFO)
+logger.propagate = False
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    inicio = time.perf_counter()
+    response = await call_next(request)
+    logger.info(json.dumps({
+        "event": "http_request",
+        "method": request.method,
+        "path": request.url.path,
+        "status": response.status_code,
+        "duration_ms": round((time.perf_counter() - inicio) * 1000, 2),
+    }))
+    return response
 
 @app.get("/")
 def root():
