@@ -104,6 +104,11 @@ jobs:
           curl -fs http://localhost:8000/version
           curl -fs http://localhost:8000/version | grep -q "${GITHUB_REF_NAME#v}"
 
+      - name: Verificar telemetria (/metrics)
+        run: |
+          curl -fs http://localhost:8000/metrics | grep -q "http_requests_total"
+          echo "Métricas expostas com sucesso"
+
       - name: Limpar ambiente
         if: always()
         run: |

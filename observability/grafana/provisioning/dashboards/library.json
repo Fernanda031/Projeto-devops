@@ -1,0 +1,70 @@
+{
+  "title": "Biblioteca - Observabilidade",
+  "uid": "biblioteca-obs",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Latência p95 (s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "p95",
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_highr_seconds_bucket[1m])) by (le))" }
+      ]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Tráfego (req/s por rota)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "{{handler}}",
+          "expr": "sum(rate(http_requests_total[1m])) by (handler)" }
+      ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Taxa de erros (4xx e 5xx, %)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "unit": "percent" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "erros",
+          "expr": "100 * (sum(rate(http_requests_total{status=~\"4xx|5xx\"}[1m])) or vector(0)) / sum(rate(http_requests_total[1m]))" }
+      ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Requisições por status (req/s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "{{status}}",
+          "expr": "sum(rate(http_requests_total[1m])) by (status)" }
+      ]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "CPU da aplicação (cores)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "cpu",
+          "expr": "rate(process_cpu_seconds_total[1m])" }
+      ]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Memória da aplicação",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "memória residente",
+          "expr": "process_resident_memory_bytes" }
+      ]
+    }
+  ]
+}
