@@ -64,3 +64,40 @@ jobs:
       - name: Derrubar ambiente
         if: always()
         run: docker compose down -v
+    
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: SAST - Bandit (análise estática do código Python)
+        run: |
+          pip install bandit
+          bandit -r app -ll
+
+      - name: Trivy - dependências e segredos no repositório
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Build da imagem para análise
+        run: docker build -t library-system:scan .
+
+      - name: Trivy - vulnerabilidades na imagem do contêiner
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: library-system:scan
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
