@@ -89,7 +89,7 @@ jobs:
           scanners: vuln,secret
           severity: CRITICAL,HIGH
           ignore-unfixed: true
-          exit-code: "0"
+          exit-code: "1"
 
       - name: Build da imagem para análise
         run: docker build -t library-system:scan .
@@ -100,4 +100,4 @@ jobs:
           image-ref: library-system:scan
           severity: CRITICAL,HIGH
           ignore-unfixed: true
-          exit-code: "0"
+          exit-code: "1"
