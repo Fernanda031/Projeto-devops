@@ -1,0 +1,3 @@
+# setuptools não é usado em tempo de execução pela aplicação (só na instalação de pacotes).
+# Risco avaliado e aceito pela equipe. Revisar na próxima atualização da imagem base.
+CVE-2025-47273
