@@ -9,6 +9,9 @@ FROM python:3.11-slim
 ARG APP_VERSION=dev
 ENV APP_VERSION=${APP_VERSION}
 
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir --upgrade pip setuptools wheel
+
 WORKDIR /code
 COPY --from=builder /install /usr/local
 COPY ./app ./app
