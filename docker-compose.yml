@@ -27,7 +27,8 @@ services:
       DATABASE_URL: "mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}"
     ports:
       - "8000:8000"
-    prometheus:
+
+  prometheus:
     image: prom/prometheus:v2.53.0
     restart: always
     volumes:
@@ -50,5 +51,6 @@ services:
       - "3000:3000"
     depends_on:
       - prometheus
+
 volumes:
   db_data:
