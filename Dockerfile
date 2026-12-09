@@ -15,8 +15,11 @@ COPY ./app ./app
 
 # Correções de segurança apontadas pelo Trivy:
 # pacotes do sistema (openssl, libzstd) e ferramentas do pip (setuptools, wheel)
+# Correções de segurança apontadas pelo Trivy
 RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* \
- && pip install --no-cache-dir --upgrade pip wheel "setuptools>=78.1.1"
+ && pip install --no-cache-dir --upgrade pip wheel "setuptools>=78.1.1" \
+ && rm -rf /usr/local/lib/python3.11/ensurepip/_bundled \
+ && find / -xdev -name "setuptools-70*" -prune -exec rm -rf {} + || true
 
 RUN useradd --create-home appuser
 USER appuser
